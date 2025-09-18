@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>文言文断句 + 朗读（Netlify 函数版）</title>
+  <style>
+    :root{--brand:#2563eb;--ok:#10b981;--muted:#6b7280;--card:#ffffff;--bg:#f6f7fb}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Microsoft YaHei,Arial,sans-serif;background:var(--bg);color:#111827}
+    header{background:var(--brand);color:#fff;padding:16px 20px}
+    main{max-width:1000px;margin:20px auto;padding:0 16px}
+    .card{background:var(--card);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.06);padding:18px;margin-bottom:16px}
+    h2,h3{margin:0 0 10px 0}
+    textarea{width:100%;min-height:140px;font-size:16px;line-height:1.6;padding:10px;border-radius:10px;border:1px solid #e5e7eb;background:#fff}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .row>*{margin:6px 0}
+    button{background:var(--brand);color:#fff;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:15px}
+    button.secondary{background:var(--ok)} button.outline{background:#fff;color:#111;border:1px solid #d1d5db}
+    select,.input{padding:9px 12px;border-radius:10px;border:1px solid #d1d5db;background:#fff}
+    .muted{color:var(--muted);font-size:13px}
+    audio{width:100%;margin-top:8px} .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;white-space:pre-wrap}
+  </style>
+</head>
+<body>
+<header><h2>文言文断句 + 朗读（Netlify 函数版，API Key 不暴露）</h2></header>
+<main>
+
+  <div class="card">
+    <h3>1）粘贴原文</h3>
+    <textarea id="inputText" placeholder="把文言文粘贴到这里…"></textarea>
+    <div class="row">
+      <button id="btnSegment">断句</button>
+      <button id="btnClear" class="outline">清空</button>
+      <span id="segStatus" class="muted"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2）断句结果（可修改后再朗读）</h3>
+    <textarea id="segmentedText" class="mono" placeholder="这里会显示断句后的每句一行…"></textarea>
+    <div class="row">
+      <label>人声：</label>
+      <select id="voice" class="input">
+        <option>alloy</option><option>verse</option><option>aria</option>
+        <option>coral</option><option>sage</option><option>amber</option><option>nova</option>
+      </select>
+
+      <label>音频格式：</label>
+      <select id="format" class="input"><option value="mp3" selected>MP3</option><option value="wav">WAV</option></select>
+
+      <button id="btnSpeak" class="secondary">朗读</button>
+      <button id="btnDownloadAudio" class="outline" disabled>下载音频</button>
+      <button id="btnDownloadText" class="outline">下载断句文本</button>
+      <span id="ttsStatus" class="muted"></span>
+    </div>
+    <audio id="player" controls></audio>
+  </div>
+
+  <p class="muted">说明：前端调用 <code>/api/segment</code> 与 <code>/api/tts</code>。API Key 设置在 Netlify 环境变量里，不暴露给浏览器。</p>
+</main>
+<script src="./main.js"></script>
+</body>
+</html>
